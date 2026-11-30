@@ -29,6 +29,8 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private SwipeRefreshLayout swipeRefresh;
     private LinearLayout bottomNav;
+    private LinearLayout morePanel;
+    private boolean moreMenuOpen = false;
     private TextView[] navLabels;
     private ImageView[] navIcons;
     private int selectedNav = 0;
@@ -62,6 +64,9 @@ public class MainActivity extends Activity {
         bottomNav = new LinearLayout(this);
         bottomNav.setOrientation(LinearLayout.VERTICAL);
         bottomNav.setBackgroundColor(Color.rgb(9, 9, 15));
+
+        morePanel = buildMorePanel();
+        bottomNav.addView(morePanel, new LinearLayout.LayoutParams(-1, -2));
 
         View accentLine = new View(this);
         GradientDrawable accent = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
@@ -101,6 +106,11 @@ public class MainActivity extends Activity {
             tab.setOnClickListener(v -> {
                 selectedNav = index;
                 refreshBottomNav();
+                if (index == 3) {
+                    toggleMoreMenu();
+                    return;
+                }
+                if (moreMenuOpen) closeMoreMenu();
                 webView.evaluateJavascript("(function(){var wanted='" + navItems[index] + "';var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null);
             });
         }
@@ -156,6 +166,113 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
+    }
+
+    private LinearLayout buildMorePanel() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(12), dp(12), dp(12), dp(10));
+        panel.setVisibility(View.GONE);
+        GradientDrawable panelBg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(22, 13, 27), Color.rgb(10, 9, 15)});
+        panelBg.setCornerRadii(new float[]{dp(18),dp(18),dp(18),dp(18),dp(0),dp(0),dp(0),dp(0)});
+        panelBg.setStroke(dp(1), Color.rgb(91, 37, 83));
+        panel.setBackground(panelBg);
+
+        addMoreMenuRow(panel,
+                new String[]{"MAP", "GUIDES"},
+                new int[]{R.drawable.ic_more_map, R.drawable.ic_more_guides});
+        addMoreMenuRow(panel,
+                new String[]{"CHALLENGES", "CREATORS"},
+                new int[]{R.drawable.ic_more_challenges, R.drawable.ic_more_creators});
+        addMoreMenuRow(panel,
+                new String[]{"DISCORD"},
+                new int[]{R.drawable.ic_more_discord});
+        return panel;
+    }
+
+    private void addMoreMenuRow(LinearLayout panel, String[] labels, int[] icons) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER);
+        for (int i = 0; i < labels.length; i++) {
+            final String label = labels[i];
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.HORIZONTAL);
+            item.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            item.setPadding(dp(10), dp(9), dp(10), dp(9));
+            GradientDrawable itemBg = new GradientDrawable();
+            itemBg.setColor(Color.rgb(28, 19, 32));
+            itemBg.setCornerRadius(dp(11));
+            itemBg.setStroke(dp(1), Color.rgb(64, 34, 67));
+            item.setBackground(itemBg);
+
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(icons[i]);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            item.addView(icon, new LinearLayout.LayoutParams(dp(30), dp(30)));
+
+            TextView title = new TextView(this);
+            title.setText(label);
+            title.setTextColor(Color.rgb(245, 225, 240));
+            title.setTextSize(11);
+            title.setLetterSpacing(0.06f);
+            title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            title.setPadding(dp(8), 0, 0, 0);
+            item.addView(title, new LinearLayout.LayoutParams(-2, -2));
+
+            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(0, dp(54), 1);
+            if (i > 0) itemParams.leftMargin = dp(8);
+            row.addView(item, itemParams);
+            item.setOnClickListener(v -> {
+                closeMoreMenu();
+                openWebsiteMenuItem(label);
+            });
+        }
+        if (labels.length == 1) {
+            View spacer = new View(this);
+            row.addView(spacer, new LinearLayout.LayoutParams(0, dp(54), 1));
+        }
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
+        rowParams.topMargin = dp(7);
+        panel.addView(row, rowParams);
+    }
+
+    private void toggleMoreMenu() {
+        if (moreMenuOpen) closeMoreMenu();
+        else openMoreMenu();
+    }
+
+    private void openMoreMenu() {
+        if (morePanel == null || moreMenuOpen) return;
+        moreMenuOpen = true;
+        morePanel.setVisibility(View.VISIBLE);
+        morePanel.setAlpha(0f);
+        morePanel.post(() -> {
+            morePanel.setTranslationY(morePanel.getHeight() * 0.45f);
+            morePanel.animate().translationY(0f).alpha(1f).setDuration(340)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        });
+    }
+
+    private void closeMoreMenu() {
+        if (morePanel == null || !moreMenuOpen) return;
+        moreMenuOpen = false;
+        morePanel.animate().translationY(morePanel.getHeight() * 0.45f).alpha(0f).setDuration(230)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(() -> {
+                    morePanel.setVisibility(View.GONE);
+                    morePanel.setTranslationY(0f);
+                }).start();
+    }
+
+    private void openWebsiteMenuItem(String label) {
+        String js = "(function(){var wanted=" + org.json.JSONObject.quote(label) +
+                ";var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];" +
+                "var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);" +
+                "if(el)el.click();})();";
+        webView.evaluateJavascript(js, null);
     }
 
     private int dp(float value) {
