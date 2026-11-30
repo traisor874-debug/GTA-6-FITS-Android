@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private LinearLayout morePanel;
     private boolean moreMenuOpen = false;
     private TextView[] navLabels;
+    private TextView moreDots;
     private ImageView[] navIcons;
     private int selectedNav = 0;
     private static final String HOME = "https://gtafits.com/";
@@ -63,7 +64,12 @@ public class MainActivity extends Activity {
         root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
         bottomNav = new LinearLayout(this);
         bottomNav.setOrientation(LinearLayout.VERTICAL);
-        bottomNav.setBackgroundColor(Color.rgb(9, 9, 15));
+        GradientDrawable navShell = new GradientDrawable();
+        navShell.setColor(Color.rgb(8, 8, 12));
+        navShell.setCornerRadius(dp(24));
+        navShell.setStroke(dp(1), Color.rgb(54, 50, 59));
+        bottomNav.setBackground(navShell);
+        bottomNav.setClipToOutline(true);
 
         morePanel = buildMorePanel();
         bottomNav.addView(morePanel, new LinearLayout.LayoutParams(-1, -2));
@@ -77,7 +83,7 @@ public class MainActivity extends Activity {
         LinearLayout navRow = new LinearLayout(this);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
         navRow.setGravity(android.view.Gravity.CENTER);
-        navRow.setPadding(dp(5), dp(7), dp(5), dp(7));
+        navRow.setPadding(dp(10), dp(7), dp(10), dp(7));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
         int[] navDrawablesInactive = {R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more};
         int[] navDrawablesActive = {R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active};
@@ -100,9 +106,21 @@ public class MainActivity extends Activity {
             navLabels[i].setLetterSpacing(0.08f);
             navLabels[i].setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             navLabels[i].setGravity(android.view.Gravity.CENTER);
-            tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(30), dp(27)));
-            tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(17)));
-            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(52), 1));
+            if (i == 3) {
+                navIcons[i].setVisibility(View.GONE);
+                moreDots = new TextView(this);
+                moreDots.setText("•••");
+                moreDots.setTextSize(19);
+                moreDots.setLetterSpacing(0.12f);
+                moreDots.setGravity(android.view.Gravity.CENTER);
+                moreDots.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                moreDots.setTextColor(Color.rgb(255, 45, 165));
+                tab.addView(moreDots, new LinearLayout.LayoutParams(-1, dp(27)));
+            } else {
+                tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(30), dp(27)));
+            }
+            tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(20)));
+            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(76), 1));
             tab.setOnClickListener(v -> {
                 selectedNav = index;
                 refreshBottomNav();
@@ -171,70 +189,72 @@ public class MainActivity extends Activity {
     private LinearLayout buildMorePanel() {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        // Transparent container: only the individual option cards are visible.
-        // This removes the large dark rectangle behind the MORE menu.
-        panel.setPadding(dp(10), dp(7), dp(10), dp(7));
-        panel.setBackgroundColor(Color.TRANSPARENT);
-        panel.setClipToPadding(false);
+        panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        panel.setPadding(dp(18), dp(12), dp(18), dp(17));
+        GradientDrawable shell = new GradientDrawable();
+        shell.setColor(Color.rgb(12, 7, 15));
+        shell.setCornerRadii(new float[]{dp(28),dp(28),dp(28),dp(28),dp(0),dp(0),dp(0),dp(0)});
+        shell.setStroke(dp(2), Color.rgb(190, 24, 126));
+        panel.setBackground(shell);
         panel.setVisibility(View.GONE);
 
-        addMoreMenuRow(panel,
-                new String[]{"MAP", "GUIDES"},
-                new int[]{R.drawable.ic_more_map, R.drawable.ic_more_guides});
-        addMoreMenuRow(panel,
-                new String[]{"CHALLENGES", "CREATORS"},
-                new int[]{R.drawable.ic_more_challenges, R.drawable.ic_more_creators});
-        addMoreMenuRow(panel,
-                new String[]{"DISCORD"},
-                new int[]{R.drawable.ic_more_discord});
-        return panel;
-    }
+        View handle = new View(this);
+        GradientDrawable handleBg = new GradientDrawable();
+        handleBg.setColor(Color.rgb(205, 198, 207));
+        handleBg.setCornerRadius(dp(8));
+        handle.setBackground(handleBg);
+        LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(46), dp(5));
+        handleParams.bottomMargin = dp(18);
+        panel.addView(handle, handleParams);
 
-    private void addMoreMenuRow(LinearLayout panel, String[] labels, int[] icons) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER);
+        String[] labels = {"MAP", "GUIDES", "CHALLENGES", "CREATORS", "DISCORD"};
+        int[] icons = {R.drawable.ic_more_map, R.drawable.ic_more_guides,
+                R.drawable.ic_more_challenges, R.drawable.ic_more_creators, R.drawable.ic_more_discord};
         for (int i = 0; i < labels.length; i++) {
             final String label = labels[i];
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.HORIZONTAL);
-            item.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            item.setPadding(dp(10), dp(9), dp(10), dp(9));
-            GradientDrawable itemBg = new GradientDrawable();
-            itemBg.setColor(Color.rgb(28, 19, 32));
-            itemBg.setCornerRadius(dp(11));
-            itemBg.setStroke(dp(1), Color.rgb(64, 34, 67));
-            item.setBackground(itemBg);
-
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(android.view.Gravity.CENTER);
+            GradientDrawable cardBg = new GradientDrawable();
+            cardBg.setColor(Color.rgb(31, 12, 29));
+            cardBg.setCornerRadius(dp(20));
+            cardBg.setStroke(dp(1), Color.rgb(65, 22, 59));
+            card.setBackground(cardBg);
             ImageView icon = new ImageView(this);
             icon.setImageResource(icons[i]);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            item.addView(icon, new LinearLayout.LayoutParams(dp(30), dp(30)));
-
+            card.addView(icon, new LinearLayout.LayoutParams(dp(43), dp(43)));
             TextView title = new TextView(this);
             title.setText(label);
-            title.setTextColor(Color.rgb(245, 225, 240));
-            title.setTextSize(11);
-            title.setLetterSpacing(0.06f);
-            title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            title.setPadding(dp(8), 0, 0, 0);
-            item.addView(title, new LinearLayout.LayoutParams(-2, -2));
-
-            LinearLayout.LayoutParams itemParams = new LinearLayout.LayoutParams(0, dp(54), 1);
-            if (i > 0) itemParams.leftMargin = dp(8);
-            row.addView(item, itemParams);
-            item.setOnClickListener(v -> {
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(10);
+            title.setLetterSpacing(0.015f);
+            title.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
+            title.setGravity(android.view.Gravity.CENTER);
+            LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, dp(23));
+            titleParams.topMargin = dp(4);
+            card.addView(title, titleParams);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(104), 1);
+            if (i > 0) cardParams.leftMargin = dp(7);
+            row.addView(card, cardParams);
+            card.setOnClickListener(v -> {
                 closeMoreMenu();
                 openWebsiteMenuItem(label);
             });
         }
-        if (labels.length == 1) {
-            View spacer = new View(this);
-            row.addView(spacer, new LinearLayout.LayoutParams(0, dp(54), 1));
-        }
-        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
-        rowParams.topMargin = dp(7);
-        panel.addView(row, rowParams);
+        panel.addView(row, new LinearLayout.LayoutParams(-1, dp(104)));
+
+        View divider = new View(this);
+        GradientDrawable line = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(255, 38, 155), Color.rgb(170, 65, 255), Color.rgb(255, 38, 155)});
+        divider.setBackground(line);
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, dp(2));
+        lineParams.topMargin = dp(16);
+        panel.addView(divider, lineParams);
+        return panel;
     }
 
     private void toggleMoreMenu() {
@@ -281,7 +301,8 @@ public class MainActivity extends Activity {
         if (navLabels == null) return;
         for (int i = 0; i < navLabels.length; i++) {
             boolean active = i == selectedNav;
-            navLabels[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
+            navLabels[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(225, 225, 230));
+            if (i == 3 && moreDots != null) moreDots.setTextColor(active ? Color.rgb(255, 45, 165) : Color.rgb(145, 145, 158));
             navIcons[i].setImageResource(active
                     ? new int[]{R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active}[i]
                     : new int[]{R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more}[i]);
@@ -289,8 +310,8 @@ public class MainActivity extends Activity {
             View tab = (View) navLabels[i].getParent();
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(active ? Color.rgb(38, 20, 39) : Color.TRANSPARENT);
-            bg.setCornerRadius(dp(10));
-            if (active) bg.setStroke(dp(1), Color.rgb(95, 42, 91));
+            bg.setCornerRadius(dp(18));
+            if (active) bg.setStroke(dp(2), Color.rgb(190, 24, 126));
             tab.setBackground(bg);
         }
     }
