@@ -208,20 +208,20 @@ public class MainActivity extends Activity {
 
     private FrameLayout buildCustomSplash() {
         FrameLayout overlay = new FrameLayout(this);
-        overlay.setBackgroundColor(Color.rgb(10, 8, 16));
         SplashBackdrop backdrop = new SplashBackdrop(this);
         overlay.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
 
         ImageView appIcon = new ImageView(this);
         appIcon.setImageResource(R.mipmap.gtafits_launcher);
         appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(116), dp(116),
+        appIcon.setElevation(dp(12));
+        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(226), dp(226),
                 android.view.Gravity.CENTER);
         overlay.addView(appIcon, iconParams);
         appIcon.setAlpha(0f);
-        appIcon.setScaleX(0.94f);
-        appIcon.setScaleY(0.94f);
-        appIcon.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(520)
+        appIcon.setScaleX(0.88f);
+        appIcon.setScaleY(0.88f);
+        appIcon.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(680)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         return overlay;
     }
@@ -247,14 +247,19 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float w = getWidth(), h = getHeight();
-            canvas.drawColor(Color.rgb(10, 8, 16));
-            paint.setShader(new RadialGradient(w * 0.50f, h * 0.46f, Math.max(w, h) * 0.62f,
-                    new int[]{0x302A0D32, 0x18201838, 0x000A0810},
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                    new int[]{0xFFE000B5, 0xFFFF168F, 0xFFFF7650, 0xFFB51A9C, 0xFF3A086F},
+                    new float[]{0f, 0.27f, 0.49f, 0.73f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, paint);
+
+            paint.setShader(new RadialGradient(w * 0.91f, h * 0.37f, w * 0.72f,
+                    new int[]{0xFFFF9A28, 0x88FF7A35, 0x00FF7A35},
                     new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
             canvas.drawRect(0, 0, w, h, paint);
-            paint.setShader(new RadialGradient(w * 0.50f, h * 0.49f, w * 0.52f,
-                    new int[]{0x24FF2D91, 0x0D8B35D8, 0x000A0810},
-                    new float[]{0f, 0.46f, 1f}, Shader.TileMode.CLAMP));
+
+            paint.setShader(new RadialGradient(w * 0.12f, h * 0.52f, w * 0.58f,
+                    new int[]{0x66FF2D9B, 0x22FF2D9B, 0x00FF2D9B},
+                    new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP));
             canvas.drawRect(0, 0, w, h, paint);
             paint.setShader(null);
         }
