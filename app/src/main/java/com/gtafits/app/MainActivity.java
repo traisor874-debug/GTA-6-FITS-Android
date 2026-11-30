@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(dp(14), dp(9), dp(14), dp(8));
+        panel.setPadding(dp(14), dp(7), dp(14), dp(6));
         panel.setBackgroundColor(Color.TRANSPARENT);
         panel.setVisibility(View.GONE);
 
@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
         handleBg.setCornerRadius(dp(8));
         handle.setBackground(handleBg);
         LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(46), dp(5));
-        handleParams.bottomMargin = dp(11);
+        handleParams.bottomMargin = dp(8);
         panel.addView(handle, handleParams);
 
         LinearLayout row = new LinearLayout(this);
@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
             ImageView icon = new ImageView(this);
             icon.setImageResource(icons[i]);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.addView(icon, new LinearLayout.LayoutParams(dp(37), dp(37)));
+            card.addView(icon, new LinearLayout.LayoutParams(dp(31), dp(31)));
             TextView title = new TextView(this);
             title.setText(label);
             title.setTextColor(Color.WHITE);
@@ -247,7 +247,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, dp(23));
             titleParams.topMargin = dp(3);
             card.addView(title, titleParams);
-            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(86), 1);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(74), 1);
             if (i > 0) cardParams.leftMargin = dp(7);
             row.addView(card, cardParams);
             card.setOnClickListener(v -> {
@@ -255,14 +255,14 @@ public class MainActivity extends Activity {
                 openWebsiteMenuItem(label);
             });
         }
-        panel.addView(row, new LinearLayout.LayoutParams(-1, dp(86)));
+        panel.addView(row, new LinearLayout.LayoutParams(-1, dp(74)));
 
         View divider = new View(this);
         GradientDrawable line = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{Color.rgb(255, 38, 155), Color.rgb(170, 65, 255), Color.rgb(255, 38, 155)});
         divider.setBackground(line);
         LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, dp(2));
-        lineParams.topMargin = dp(11);
+        lineParams.topMargin = dp(8);
         panel.addView(divider, lineParams);
         return panel;
     }
@@ -310,6 +310,8 @@ public class MainActivity extends Activity {
     private void closeMoreMenu() {
         if (morePanel == null || !moreMenuOpen) return;
         moreMenuOpen = false;
+        selectedNav = -1;
+        refreshBottomNav();
         if (moreMenuAnimator != null) moreMenuAnimator.cancel();
         int startHeight = bottomNav.getHeight();
         android.view.ViewGroup.LayoutParams lp = bottomNav.getLayoutParams();
