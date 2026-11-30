@@ -18,6 +18,7 @@ import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.core.splashscreen.SplashScreen;
@@ -29,7 +30,7 @@ public class MainActivity extends Activity {
     private SwipeRefreshLayout swipeRefresh;
     private LinearLayout bottomNav;
     private TextView[] navLabels;
-    private TextView[] navIcons;
+    private ImageView[] navIcons;
     private int selectedNav = 0;
     private static final String HOME = "https://gtafits.com/";
 
@@ -73,9 +74,9 @@ public class MainActivity extends Activity {
         navRow.setGravity(android.view.Gravity.CENTER);
         navRow.setPadding(dp(5), dp(7), dp(5), dp(7));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
-        String[] navGlyphs = {"✧", "◈", "▦", "•••"};
+        int[] navDrawables = {R.drawable.ic_nav_outfits, R.drawable.ic_nav_items, R.drawable.ic_nav_stores, R.drawable.ic_nav_more};
         navLabels = new TextView[navItems.length];
-        navIcons = new TextView[navItems.length];
+        navIcons = new ImageView[navItems.length];
 
         for (int i = 0; i < navItems.length; i++) {
             final int index = i;
@@ -83,17 +84,17 @@ public class MainActivity extends Activity {
             tab.setOrientation(LinearLayout.VERTICAL);
             tab.setGravity(android.view.Gravity.CENTER);
             tab.setPadding(dp(3), dp(5), dp(3), dp(5));
-            navIcons[i] = new TextView(this);
-            navIcons[i].setText(navGlyphs[i]);
-            navIcons[i].setTextSize(i == 3 ? 17 : 21);
-            navIcons[i].setGravity(android.view.Gravity.CENTER);
+            navIcons[i] = new ImageView(this);
+            navIcons[i].setImageResource(navDrawables[i]);
+            navIcons[i].setScaleType(ImageView.ScaleType.FIT_CENTER);
+            navIcons[i].setPadding(dp(5), dp(2), dp(5), dp(2));
             navLabels[i] = new TextView(this);
             navLabels[i].setText(navItems[i]);
             navLabels[i].setTextSize(10);
             navLabels[i].setLetterSpacing(0.08f);
             navLabels[i].setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             navLabels[i].setGravity(android.view.Gravity.CENTER);
-            tab.addView(navIcons[i], new LinearLayout.LayoutParams(-1, dp(25)));
+            tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(30), dp(27)));
             tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(17)));
             navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(52), 1));
             tab.setOnClickListener(v -> {
@@ -165,7 +166,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < navLabels.length; i++) {
             boolean active = i == selectedNav;
             navLabels[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
-            navIcons[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(115, 115, 130));
+            navIcons[i].setColorFilter(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
             View tab = (View) navLabels[i].getParent();
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(active ? Color.rgb(38, 20, 39) : Color.TRANSPARENT);
