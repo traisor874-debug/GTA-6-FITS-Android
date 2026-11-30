@@ -7,6 +7,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
@@ -27,6 +28,9 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private SwipeRefreshLayout swipeRefresh;
     private LinearLayout bottomNav;
+    private TextView[] navLabels;
+    private TextView[] navIcons;
+    private int selectedNav = 0;
     private static final String HOME = "https://gtafits.com/";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -55,22 +59,51 @@ public class MainActivity extends Activity {
         swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(-1, -1));
         root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
         bottomNav = new LinearLayout(this);
-        bottomNav.setOrientation(LinearLayout.HORIZONTAL);
-        bottomNav.setGravity(android.view.Gravity.CENTER);
-        bottomNav.setBackgroundColor(Color.rgb(10, 10, 16));
+        bottomNav.setOrientation(LinearLayout.VERTICAL);
+        bottomNav.setBackgroundColor(Color.rgb(9, 9, 15));
+
+        View accentLine = new View(this);
+        GradientDrawable accent = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(255, 45, 145), Color.rgb(155, 75, 255), Color.rgb(255, 45, 145)});
+        accentLine.setBackground(accent);
+        bottomNav.addView(accentLine, new LinearLayout.LayoutParams(-1, dp(2)));
+
+        LinearLayout navRow = new LinearLayout(this);
+        navRow.setOrientation(LinearLayout.HORIZONTAL);
+        navRow.setGravity(android.view.Gravity.CENTER);
+        navRow.setPadding(dp(5), dp(7), dp(5), dp(7));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
-        for (String item : navItems) {
-            TextView tab = new TextView(this);
-            tab.setText(item);
-            tab.setTextColor(Color.WHITE);
-            tab.setTextSize(12);
-            tab.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        String[] navGlyphs = {"✧", "◈", "▦", "•••"};
+        navLabels = new TextView[navItems.length];
+        navIcons = new TextView[navItems.length];
+
+        for (int i = 0; i < navItems.length; i++) {
+            final int index = i;
+            LinearLayout tab = new LinearLayout(this);
+            tab.setOrientation(LinearLayout.VERTICAL);
             tab.setGravity(android.view.Gravity.CENTER);
-            tab.setPadding(4, 15, 4, 15);
-            tab.setBackgroundColor(Color.TRANSPARENT);
-            bottomNav.addView(tab, new LinearLayout.LayoutParams(0, -2, 1));
-            tab.setOnClickListener(v -> webView.evaluateJavascript("(function(){var wanted='" + item + "';var els=[...document.querySelectorAll('a,button,[role=button], [role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null));
+            tab.setPadding(dp(3), dp(5), dp(3), dp(5));
+            navIcons[i] = new TextView(this);
+            navIcons[i].setText(navGlyphs[i]);
+            navIcons[i].setTextSize(i == 3 ? 17 : 21);
+            navIcons[i].setGravity(android.view.Gravity.CENTER);
+            navLabels[i] = new TextView(this);
+            navLabels[i].setText(navItems[i]);
+            navLabels[i].setTextSize(10);
+            navLabels[i].setLetterSpacing(0.08f);
+            navLabels[i].setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            navLabels[i].setGravity(android.view.Gravity.CENTER);
+            tab.addView(navIcons[i], new LinearLayout.LayoutParams(-1, dp(25)));
+            tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(17)));
+            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(52), 1));
+            tab.setOnClickListener(v -> {
+                selectedNav = index;
+                refreshBottomNav();
+                webView.evaluateJavascript("(function(){var wanted='" + navItems[index] + "';var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null);
+            });
         }
+        bottomNav.addView(navRow, new LinearLayout.LayoutParams(-1, -2));
+        refreshBottomNav();
         root.addView(bottomNav, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
         NotificationScheduler.ensureScheduled(this);
@@ -121,6 +154,25 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
+    }
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void refreshBottomNav() {
+        if (navLabels == null) return;
+        for (int i = 0; i < navLabels.length; i++) {
+            boolean active = i == selectedNav;
+            navLabels[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
+            navIcons[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(115, 115, 130));
+            View tab = (View) navLabels[i].getParent();
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(active ? Color.rgb(38, 20, 39) : Color.TRANSPARENT);
+            bg.setCornerRadius(dp(10));
+            if (active) bg.setStroke(dp(1), Color.rgb(95, 42, 91));
+            tab.setBackground(bg);
+        }
     }
 
     private void hideWebsiteCategoryRow() {
