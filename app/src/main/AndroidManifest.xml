@@ -4,7 +4,7 @@
     <application android:allowBackup="true" android:label="GTA 6 FITS"
         android:icon="@mipmap/gtafits_launcher"
         android:roundIcon="@mipmap/gtafits_launcher"
-        android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false">
+        android:theme="@style/Theme.GTA6FITS.Starting" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:configChanges="keyboard|keyboardHidden|orientation|screenSize" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
