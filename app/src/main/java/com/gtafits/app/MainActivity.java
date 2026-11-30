@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
             navIcons[i] = new ImageView(this);
             navIcons[i].setImageResource(navDrawablesInactive[i]);
             navIcons[i].setScaleType(ImageView.ScaleType.FIT_CENTER);
-            navIcons[i].setPadding(dp(5), dp(2), dp(5), dp(2));
+            navIcons[i].setPadding(0, 0, 0, 0);
             navLabels[i] = new TextView(this);
             navLabels[i].setText(navItems[i]);
             navLabels[i].setTextSize(10);
@@ -116,10 +116,10 @@ public class MainActivity extends Activity {
                 moreDots.setTextColor(Color.rgb(255, 45, 165));
                 tab.addView(moreDots, new LinearLayout.LayoutParams(-1, dp(23)));
             } else {
-                tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(27), dp(23)));
+                tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(35), dp(31)));
             }
             tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(17)));
-            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(58), 1));
+            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(62), 1));
             tab.setOnClickListener(v -> {
                 selectedNav = index;
                 refreshBottomNav();
@@ -368,7 +368,17 @@ public class MainActivity extends Activity {
     }
 
     private void hideWebsiteCategoryRow() {
-        String js = "(function(){var names=['OUTFITS','ITEMS','STORES','MORE'];var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var hits=els.filter(e=>names.includes((e.innerText||e.textContent||'').trim().toUpperCase()));if(hits.length<3)return;var best=null;for(var e of hits){var p=e.parentElement;for(var i=0;p&&i<5;i++,p=p.parentElement){var count=[...p.querySelectorAll('a,button,[role=button],[role=tab]')].filter(x=>names.includes((x.innerText||x.textContent||'').trim().toUpperCase())).length;if(count>=3){best=p;break;}}if(best)break;}if(best)best.style.setProperty('display','none','important');})();";
+        String js = "(function(){"
+            + "var names=['OUTFITS','ITEMS','STORES','MORE'];"
+            + "var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];"
+            + "var hits=els.filter(e=>names.includes((e.innerText||e.textContent||'').trim().toUpperCase()));"
+            + "if(hits.length>=3){var best=null;for(var e of hits){var p=e.parentElement;for(var i=0;p&&i<5;i++,p=p.parentElement){var count=[...p.querySelectorAll('a,button,[role=button],[role=tab]')].filter(x=>names.includes((x.innerText||x.textContent||'').trim().toUpperCase())).length;if(count>=3){best=p;break;}}if(best)break;}if(best)best.style.setProperty('display','none','important');}"
+            + "var styleId='gtafits-android-search-style';if(!document.getElementById(styleId)){var st=document.createElement('style');st.id=styleId;st.textContent="
+            + "'input[placeholder*=\\\"Search stores\\\"],input[aria-label*=\\\"Search stores\\\"],input[type=search]{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;border-radius:0!important;margin-left:0!important;margin-right:0!important;}"
+            + "[class*=\\\"search\\\"] input[placeholder*=\\\"Search\\\"]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;border-radius:0!important;}"
+            + "';document.head.appendChild(st);}"
+            + "var q=document.querySelector('input[placeholder*=\\\"Search stores\\\"],input[aria-label*=\\\"Search stores\\\"],input[type=search]');if(q){q.style.setProperty('width','100%','important');q.style.setProperty('max-width','100%','important');q.style.setProperty('box-sizing','border-box','important');q.style.setProperty('border-radius','0','important');if(q.parentElement){q.parentElement.style.setProperty('width','100%','important');q.parentElement.style.setProperty('max-width','100%','important');q.parentElement.style.setProperty('box-sizing','border-box','important');}}"
+            + "})();";
         webView.evaluateJavascript(js, null);
     }
 
