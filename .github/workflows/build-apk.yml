@@ -23,11 +23,30 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore original launcher artwork
+      - name: Create launcher icon with Android safe margins
         run: |
+          python3 -m pip install --quiet pillow
           mkdir -p app/src/main/res/mipmap-nodpi
-          base64 --decode app/icon-source/gtafits-original.jpg.b64 > app/src/main/res/mipmap-nodpi/gtafits_launcher.jpg
-          file app/src/main/res/mipmap-nodpi/gtafits_launcher.jpg
+          python3 - <<'PY'
+          import base64
+          from io import BytesIO
+          from PIL import Image
+          from pathlib import Path
+
+          source = Path("app/icon-source/gtafits-original.jpg.b64").read_text().strip()
+          original = Image.open(BytesIO(base64.b64decode(source))).convert("RGBA")
+          canvas_size = 1024
+          # Keep the complete artwork inside the launcher mask's safe zone.
+          target = int(canvas_size * 0.70)
+          original.thumbnail((target, target), Image.Resampling.LANCZOS)
+          canvas = Image.new("RGBA", (canvas_size, canvas_size), (8, 7, 15, 255))
+          x = (canvas_size - original.width) // 2
+          y = (canvas_size - original.height) // 2
+          canvas.alpha_composite(original, (x, y))
+          out = Path("app/src/main/res/mipmap-nodpi/gtafits_launcher.png")
+          canvas.convert("RGB").save(out, format="PNG", optimize=True)
+          print(f"Created {out}: {canvas.size}; artwork: {original.size}")
+          PY
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
