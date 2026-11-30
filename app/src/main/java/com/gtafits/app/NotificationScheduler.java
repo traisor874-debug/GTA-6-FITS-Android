@@ -12,8 +12,11 @@ public final class NotificationScheduler {
     private NotificationScheduler() {}
 
     public static void ensureScheduled(Context context) {
-        WorkManager.getInstance(context).getWorkInfosForUniqueWork(WORK_NAME).getWorkInfos();
-        scheduleNext(context);
+        android.content.SharedPreferences prefs = context.getSharedPreferences("gtafits_notifications", Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("schedule_initialized", false)) {
+            scheduleNext(context);
+            prefs.edit().putBoolean("schedule_initialized", true).apply();
+        }
     }
 
     public static void scheduleNext(Context context) {
