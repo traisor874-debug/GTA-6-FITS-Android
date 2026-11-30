@@ -74,12 +74,6 @@ public class MainActivity extends Activity {
         morePanel = buildMorePanel();
         bottomNav.addView(morePanel, new LinearLayout.LayoutParams(-1, -2));
 
-        View accentLine = new View(this);
-        GradientDrawable accent = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.rgb(255, 45, 145), Color.rgb(155, 75, 255), Color.rgb(255, 45, 145)});
-        accentLine.setBackground(accent);
-        bottomNav.addView(accentLine, new LinearLayout.LayoutParams(-1, dp(2)));
-
         LinearLayout navRow = new LinearLayout(this);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
         navRow.setGravity(android.view.Gravity.CENTER);
