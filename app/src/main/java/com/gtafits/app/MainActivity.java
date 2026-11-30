@@ -20,6 +20,8 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.ImageView;
+import android.animation.ValueAnimator;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.core.splashscreen.SplashScreen;
@@ -32,6 +34,8 @@ public class MainActivity extends Activity {
     private LinearLayout bottomNav;
     private LinearLayout morePanel;
     private boolean moreMenuOpen = false;
+    private int collapsedNavHeight = 0;
+    private ValueAnimator moreMenuAnimator;
     private TextView[] navLabels;
     private TextView moreDots;
     private ImageView[] navIcons;
@@ -78,7 +82,7 @@ public class MainActivity extends Activity {
         LinearLayout navRow = new LinearLayout(this);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
         navRow.setGravity(android.view.Gravity.CENTER);
-        navRow.setPadding(dp(10), dp(7), dp(10), dp(7));
+        navRow.setPadding(dp(10), dp(3), dp(10), dp(3));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
         int[] navDrawablesInactive = {R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more};
         int[] navDrawablesActive = {R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active};
@@ -90,7 +94,7 @@ public class MainActivity extends Activity {
             LinearLayout tab = new LinearLayout(this);
             tab.setOrientation(LinearLayout.VERTICAL);
             tab.setGravity(android.view.Gravity.CENTER);
-            tab.setPadding(dp(3), dp(5), dp(3), dp(5));
+            tab.setPadding(dp(3), dp(2), dp(3), dp(2));
             navIcons[i] = new ImageView(this);
             navIcons[i].setImageResource(navDrawablesInactive[i]);
             navIcons[i].setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -110,12 +114,12 @@ public class MainActivity extends Activity {
                 moreDots.setGravity(android.view.Gravity.CENTER);
                 moreDots.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
                 moreDots.setTextColor(Color.rgb(255, 45, 165));
-                tab.addView(moreDots, new LinearLayout.LayoutParams(-1, dp(27)));
+                tab.addView(moreDots, new LinearLayout.LayoutParams(-1, dp(23)));
             } else {
-                tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(30), dp(27)));
+                tab.addView(navIcons[i], new LinearLayout.LayoutParams(dp(27), dp(23)));
             }
-            tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(20)));
-            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(76), 1));
+            tab.addView(navLabels[i], new LinearLayout.LayoutParams(-1, dp(17)));
+            navRow.addView(tab, new LinearLayout.LayoutParams(0, dp(58), 1));
             tab.setOnClickListener(v -> {
                 selectedNav = index;
                 refreshBottomNav();
@@ -134,6 +138,7 @@ public class MainActivity extends Activity {
         navParams.rightMargin = dp(16);
         navParams.bottomMargin = dp(7);
         root.addView(bottomNav, navParams);
+        bottomNav.post(() -> { collapsedNavHeight = bottomNav.getHeight(); android.view.ViewGroup.LayoutParams p = bottomNav.getLayoutParams(); p.height = collapsedNavHeight; bottomNav.setLayoutParams(p); });
         setContentView(root);
         NotificationScheduler.ensureScheduled(this);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -188,18 +193,18 @@ public class MainActivity extends Activity {
     private void updateMoreShell(boolean expanded) {
         GradientDrawable shell = new GradientDrawable();
         shell.setColor(Color.rgb(7, 6, 10));
-        shell.setCornerRadius(dp(28));
-        shell.setStroke(dp(expanded ? 2 : 1),
-                expanded ? Color.rgb(235, 25, 143) : Color.rgb(62, 57, 67));
+        shell.setCornerRadius(dp(25));
+        shell.setStroke(dp(1), Color.rgb(65, 58, 70));
         bottomNav.setBackground(shell);
         bottomNav.setClipToOutline(true);
+        bottomNav.setClipChildren(true);
     }
 
     private LinearLayout buildMorePanel() {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(dp(14), dp(12), dp(14), dp(10));
+        panel.setPadding(dp(14), dp(9), dp(14), dp(8));
         panel.setBackgroundColor(Color.TRANSPARENT);
         panel.setVisibility(View.GONE);
 
@@ -209,7 +214,7 @@ public class MainActivity extends Activity {
         handleBg.setCornerRadius(dp(8));
         handle.setBackground(handleBg);
         LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(46), dp(5));
-        handleParams.bottomMargin = dp(18);
+        handleParams.bottomMargin = dp(11);
         panel.addView(handle, handleParams);
 
         LinearLayout row = new LinearLayout(this);
@@ -231,7 +236,7 @@ public class MainActivity extends Activity {
             ImageView icon = new ImageView(this);
             icon.setImageResource(icons[i]);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.addView(icon, new LinearLayout.LayoutParams(dp(44), dp(44)));
+            card.addView(icon, new LinearLayout.LayoutParams(dp(37), dp(37)));
             TextView title = new TextView(this);
             title.setText(label);
             title.setTextColor(Color.WHITE);
@@ -242,7 +247,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, dp(23));
             titleParams.topMargin = dp(3);
             card.addView(title, titleParams);
-            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(104), 1);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(86), 1);
             if (i > 0) cardParams.leftMargin = dp(7);
             row.addView(card, cardParams);
             card.setOnClickListener(v -> {
@@ -250,14 +255,14 @@ public class MainActivity extends Activity {
                 openWebsiteMenuItem(label);
             });
         }
-        panel.addView(row, new LinearLayout.LayoutParams(-1, dp(104)));
+        panel.addView(row, new LinearLayout.LayoutParams(-1, dp(86)));
 
         View divider = new View(this);
         GradientDrawable line = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{Color.rgb(255, 38, 155), Color.rgb(170, 65, 255), Color.rgb(255, 38, 155)});
         divider.setBackground(line);
         LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, dp(2));
-        lineParams.topMargin = dp(15);
+        lineParams.topMargin = dp(11);
         panel.addView(divider, lineParams);
         return panel;
     }
@@ -270,26 +275,65 @@ public class MainActivity extends Activity {
     private void openMoreMenu() {
         if (morePanel == null || moreMenuOpen) return;
         moreMenuOpen = true;
-        updateMoreShell(true);
+        if (moreMenuAnimator != null) moreMenuAnimator.cancel();
         morePanel.setVisibility(View.VISIBLE);
         morePanel.setAlpha(0f);
-        morePanel.post(() -> {
-            morePanel.setTranslationY(morePanel.getHeight() * 0.45f);
-            morePanel.animate().translationY(0f).alpha(1f).setDuration(340)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        morePanel.setTranslationY(dp(8));
+
+        bottomNav.post(() -> {
+            if (!moreMenuOpen) return;
+            int width = bottomNav.getWidth();
+            morePanel.measure(
+                    View.MeasureSpec.makeMeasureSpec(width - dp(4), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            int targetHeight = (collapsedNavHeight > 0 ? collapsedNavHeight : navRowHeightFallback())
+                    + morePanel.getMeasuredHeight();
+            android.view.ViewGroup.LayoutParams lp = bottomNav.getLayoutParams();
+            int startHeight = bottomNav.getHeight();
+            moreMenuAnimator = ValueAnimator.ofInt(startHeight, targetHeight);
+            moreMenuAnimator.setDuration(360);
+            moreMenuAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+            moreMenuAnimator.addUpdateListener(a -> {
+                lp.height = (int) a.getAnimatedValue();
+                bottomNav.setLayoutParams(lp);
+            });
+            moreMenuAnimator.start();
+            morePanel.animate().alpha(1f).translationY(0f).setDuration(300)
+                    .setInterpolator(new AccelerateDecelerateInterpolator()).start();
         });
+    }
+
+    private int navRowHeightFallback() {
+        return dp(62);
     }
 
     private void closeMoreMenu() {
         if (morePanel == null || !moreMenuOpen) return;
         moreMenuOpen = false;
-        morePanel.animate().translationY(morePanel.getHeight() * 0.45f).alpha(0f).setDuration(230)
-                .setInterpolator(new android.view.animation.AccelerateInterpolator())
-                .withEndAction(() -> {
-                    morePanel.setVisibility(View.GONE);
-                    morePanel.setTranslationY(0f);
-                    updateMoreShell(false);
-                }).start();
+        if (moreMenuAnimator != null) moreMenuAnimator.cancel();
+        int startHeight = bottomNav.getHeight();
+        android.view.ViewGroup.LayoutParams lp = bottomNav.getLayoutParams();
+        moreMenuAnimator = ValueAnimator.ofInt(startHeight,
+                collapsedNavHeight > 0 ? collapsedNavHeight : navRowHeightFallback());
+        moreMenuAnimator.setDuration(300);
+        moreMenuAnimator.setInterpolator(new AccelerateDecelerateInterpolator());
+        moreMenuAnimator.addUpdateListener(a -> {
+            lp.height = (int) a.getAnimatedValue();
+            bottomNav.setLayoutParams(lp);
+        });
+        morePanel.animate().alpha(0f).translationY(dp(8)).setDuration(220)
+                .setInterpolator(new AccelerateDecelerateInterpolator()).start();
+        moreMenuAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                if (moreMenuOpen) return;
+                morePanel.setVisibility(View.GONE);
+                morePanel.setAlpha(1f);
+                morePanel.setTranslationY(0f);
+                lp.height = collapsedNavHeight > 0 ? collapsedNavHeight : navRowHeightFallback();
+                bottomNav.setLayoutParams(lp);
+            }
+        });
+        moreMenuAnimator.start();
     }
 
     private void openWebsiteMenuItem(String label) {
