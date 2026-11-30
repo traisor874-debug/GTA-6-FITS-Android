@@ -7,6 +7,10 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -41,6 +45,10 @@ public class MainActivity extends Activity {
     private ImageView[] navIcons;
     private int selectedNav = 0;
     private static final String HOME = "https://gtafits.com/";
+    private FrameLayout customSplash;
+    private long splashStartedAt;
+    private boolean splashPageReady = false;
+    private boolean splashDismissScheduled = false;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
@@ -139,6 +147,12 @@ public class MainActivity extends Activity {
         navParams.bottomMargin = dp(7);
         root.addView(bottomNav, navParams);
         bottomNav.post(() -> { collapsedNavHeight = bottomNav.getHeight(); android.view.ViewGroup.LayoutParams p = bottomNav.getLayoutParams(); p.height = collapsedNavHeight; bottomNav.setLayoutParams(p); });
+        customSplash = buildCustomSplash();
+        splashStartedAt = System.currentTimeMillis();
+        root.addView(customSplash, new FrameLayout.LayoutParams(-1, -1));
+        customSplash.setAlpha(1f);
+        customSplash.setVisibility(View.VISIBLE);
+        customSplash.postDelayed(() -> dismissCustomSplash(), 2800);
         setContentView(root);
         NotificationScheduler.ensureScheduled(this);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -176,6 +190,8 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 swipeRefresh.setRefreshing(false);
                 hideWebsiteCategoryRow();
+                splashPageReady = true;
+                dismissCustomSplash();
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -188,6 +204,60 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
+    }
+
+    private FrameLayout buildCustomSplash() {
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(Color.rgb(10, 8, 16));
+        SplashBackdrop backdrop = new SplashBackdrop(this);
+        overlay.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
+
+        ImageView appIcon = new ImageView(this);
+        appIcon.setImageResource(R.mipmap.gtafits_launcher);
+        appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(dp(116), dp(116),
+                android.view.Gravity.CENTER);
+        overlay.addView(appIcon, iconParams);
+        appIcon.setAlpha(0f);
+        appIcon.setScaleX(0.94f);
+        appIcon.setScaleY(0.94f);
+        appIcon.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(520)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        return overlay;
+    }
+
+    private void dismissCustomSplash() {
+        if (customSplash == null || customSplash.getVisibility() != View.VISIBLE || splashDismissScheduled) return;
+        if (!splashPageReady && System.currentTimeMillis() - splashStartedAt < 2600) return;
+        splashDismissScheduled = true;
+        long elapsed = System.currentTimeMillis() - splashStartedAt;
+        long delay = Math.max(0, 900 - elapsed);
+        customSplash.postDelayed(() -> {
+            if (customSplash == null || customSplash.getVisibility() != View.VISIBLE) return;
+            customSplash.animate().alpha(0f).setDuration(280)
+                    .setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator())
+                    .withEndAction(() -> customSplash.setVisibility(View.GONE)).start();
+        }, delay);
+    }
+
+    private static class SplashBackdrop extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        SplashBackdrop(Activity activity) { super(activity); }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            canvas.drawColor(Color.rgb(10, 8, 16));
+            paint.setShader(new RadialGradient(w * 0.50f, h * 0.46f, Math.max(w, h) * 0.62f,
+                    new int[]{0x302A0D32, 0x18201838, 0x000A0810},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, paint);
+            paint.setShader(new RadialGradient(w * 0.50f, h * 0.49f, w * 0.52f,
+                    new int[]{0x24FF2D91, 0x0D8B35D8, 0x000A0810},
+                    new float[]{0f, 0.46f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, paint);
+            paint.setShader(null);
+        }
     }
 
     private void updateMoreShell(boolean expanded) {
