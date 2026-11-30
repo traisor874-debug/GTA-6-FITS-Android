@@ -36,16 +36,12 @@ jobs:
           encoded = Path("app/icon-source/gtafits-original.jpg.b64").read_text().strip()
           original = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGBA")
           canvas_size = 1024
-          # The source is a 128x128 icon. Resize it (not thumbnail it) so it
-          # occupies the launcher safe area while preserving its full design.
-          target = 820
-          artwork = original.resize((target, target), Image.Resampling.LANCZOS)
-          canvas = Image.new("RGBA", (canvas_size, canvas_size), (8, 7, 15, 255))
-          offset = (canvas_size - target) // 2
-          canvas.alpha_composite(artwork, (offset, offset))
+          # Full-bleed launcher artwork: no black matte, no inset, no extra border.
+          # Android applies the device's launcher shape mask automatically.
+          artwork = original.resize((canvas_size, canvas_size), Image.Resampling.LANCZOS)
           out = Path("app/src/main/res/mipmap-nodpi/gtafits_launcher.png")
-          canvas.save(out, format="PNG", optimize=True)
-          print(f"Created {out}: canvas={canvas.size}, artwork={artwork.size}, offset={offset}")
+          artwork.save(out, format="PNG", optimize=True)
+          print(f"Created full-bleed {out}: size={artwork.size}")
           PY
       - name: Build debug APK
         run: gradle assembleDebug
