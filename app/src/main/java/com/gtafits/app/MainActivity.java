@@ -171,14 +171,12 @@ public class MainActivity extends Activity {
     private LinearLayout buildMorePanel() {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(12), dp(12), dp(12), dp(10));
+        // Transparent container: only the individual option cards are visible.
+        // This removes the large dark rectangle behind the MORE menu.
+        panel.setPadding(dp(10), dp(7), dp(10), dp(7));
+        panel.setBackgroundColor(Color.TRANSPARENT);
+        panel.setClipToPadding(false);
         panel.setVisibility(View.GONE);
-        GradientDrawable panelBg = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.rgb(22, 13, 27), Color.rgb(10, 9, 15)});
-        panelBg.setCornerRadii(new float[]{dp(18),dp(18),dp(18),dp(18),dp(0),dp(0),dp(0),dp(0)});
-        panelBg.setStroke(dp(1), Color.rgb(91, 37, 83));
-        panel.setBackground(panelBg);
 
         addMoreMenuRow(panel,
                 new String[]{"MAP", "GUIDES"},
