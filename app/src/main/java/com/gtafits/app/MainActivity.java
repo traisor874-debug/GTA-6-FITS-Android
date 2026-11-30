@@ -16,6 +16,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.content.Intent;
 import android.net.Uri;
 import androidx.core.splashscreen.SplashScreen;
@@ -25,6 +26,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
     private SwipeRefreshLayout swipeRefresh;
+    private LinearLayout bottomNav;
     private static final String HOME = "https://gtafits.com/";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +54,24 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(-1, -1));
         root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
+        bottomNav = new LinearLayout(this);
+        bottomNav.setOrientation(LinearLayout.HORIZONTAL);
+        bottomNav.setGravity(android.view.Gravity.CENTER);
+        bottomNav.setBackgroundColor(Color.rgb(10, 10, 16));
+        String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
+        for (String item : navItems) {
+            TextView tab = new TextView(this);
+            tab.setText(item);
+            tab.setTextColor(Color.WHITE);
+            tab.setTextSize(12);
+            tab.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            tab.setGravity(android.view.Gravity.CENTER);
+            tab.setPadding(4, 15, 4, 15);
+            tab.setBackgroundColor(Color.TRANSPARENT);
+            bottomNav.addView(tab, new LinearLayout.LayoutParams(0, -2, 1));
+            tab.setOnClickListener(v -> webView.evaluateJavascript("(function(){var wanted='" + item + "';var els=[...document.querySelectorAll('a,button,[role=button], [role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null));
+        }
+        root.addView(bottomNav, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
         NotificationScheduler.ensureScheduled(this);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -88,6 +108,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onPageFinished(WebView view, String url) {
                 swipeRefresh.setRefreshing(false);
+                hideWebsiteCategoryRow();
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -100,6 +121,11 @@ public class MainActivity extends Activity {
 
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
+    }
+
+    private void hideWebsiteCategoryRow() {
+        String js = "(function(){var names=['OUTFITS','ITEMS','STORES','MORE'];var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var hits=els.filter(e=>names.includes((e.innerText||e.textContent||'').trim().toUpperCase()));if(hits.length<3)return;var best=null;for(var e of hits){var p=e.parentElement;for(var i=0;p&&i<5;i++,p=p.parentElement){var count=[...p.querySelectorAll('a,button,[role=button],[role=tab]')].filter(x=>names.includes((x.innerText||x.textContent||'').trim().toUpperCase())).length;if(count>=3){best=p;break;}}if(best)break;}if(best)best.style.setProperty('display','none','important');})();";
+        webView.evaluateJavascript(js, null);
     }
 
     @Override protected void onResume() {
