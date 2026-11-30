@@ -16,6 +16,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.ImageView;
@@ -43,8 +44,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(16, 16, 24));
         getWindow().setNavigationBarColor(Color.BLACK);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(16, 16, 24));
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
@@ -55,21 +55,22 @@ public class MainActivity extends Activity {
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 45, 145)));
-        root.addView(progressBar, new LinearLayout.LayoutParams(-1, 3));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(-1, dp(3), android.view.Gravity.TOP);
+        root.addView(progressBar, progressParams);
 
         swipeRefresh = new SwipeRefreshLayout(this);
         swipeRefresh.setColorSchemeColors(Color.rgb(255, 45, 145), Color.rgb(150, 65, 255));
         webView = new WebView(this);
         swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(-1, -1));
-        root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
+        FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(-1, -1);
+        webParams.topMargin = dp(3);
+        root.addView(swipeRefresh, webParams);
+
         bottomNav = new LinearLayout(this);
         bottomNav.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable navShell = new GradientDrawable();
-        navShell.setColor(Color.rgb(8, 8, 12));
-        navShell.setCornerRadius(dp(24));
-        navShell.setStroke(dp(1), Color.rgb(54, 50, 59));
-        bottomNav.setBackground(navShell);
-        bottomNav.setClipToOutline(true);
+        bottomNav.setGravity(android.view.Gravity.BOTTOM);
+        bottomNav.setPadding(dp(2), dp(2), dp(2), dp(2));
+        updateMoreShell(false);
 
         morePanel = buildMorePanel();
         bottomNav.addView(morePanel, new LinearLayout.LayoutParams(-1, -2));
@@ -128,7 +129,11 @@ public class MainActivity extends Activity {
         }
         bottomNav.addView(navRow, new LinearLayout.LayoutParams(-1, -2));
         refreshBottomNav();
-        root.addView(bottomNav, new LinearLayout.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams navParams = new FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM);
+        navParams.leftMargin = dp(16);
+        navParams.rightMargin = dp(16);
+        navParams.bottomMargin = dp(7);
+        root.addView(bottomNav, navParams);
         setContentView(root);
         NotificationScheduler.ensureScheduled(this);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -180,16 +185,22 @@ public class MainActivity extends Activity {
         else webView.restoreState(savedInstanceState);
     }
 
+    private void updateMoreShell(boolean expanded) {
+        GradientDrawable shell = new GradientDrawable();
+        shell.setColor(Color.rgb(7, 6, 10));
+        shell.setCornerRadius(dp(28));
+        shell.setStroke(dp(expanded ? 2 : 1),
+                expanded ? Color.rgb(235, 25, 143) : Color.rgb(62, 57, 67));
+        bottomNav.setBackground(shell);
+        bottomNav.setClipToOutline(true);
+    }
+
     private LinearLayout buildMorePanel() {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-        panel.setPadding(dp(18), dp(12), dp(18), dp(17));
-        GradientDrawable shell = new GradientDrawable();
-        shell.setColor(Color.rgb(12, 7, 15));
-        shell.setCornerRadii(new float[]{dp(28),dp(28),dp(28),dp(28),dp(0),dp(0),dp(0),dp(0)});
-        shell.setStroke(dp(2), Color.rgb(190, 24, 126));
-        panel.setBackground(shell);
+        panel.setPadding(dp(14), dp(12), dp(14), dp(10));
+        panel.setBackgroundColor(Color.TRANSPARENT);
         panel.setVisibility(View.GONE);
 
         View handle = new View(this);
@@ -214,22 +225,22 @@ public class MainActivity extends Activity {
             card.setGravity(android.view.Gravity.CENTER);
             GradientDrawable cardBg = new GradientDrawable();
             cardBg.setColor(Color.rgb(31, 12, 29));
-            cardBg.setCornerRadius(dp(20));
-            cardBg.setStroke(dp(1), Color.rgb(65, 22, 59));
+            cardBg.setCornerRadius(dp(19));
+            cardBg.setStroke(dp(1), Color.rgb(77, 24, 68));
             card.setBackground(cardBg);
             ImageView icon = new ImageView(this);
             icon.setImageResource(icons[i]);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.addView(icon, new LinearLayout.LayoutParams(dp(43), dp(43)));
+            card.addView(icon, new LinearLayout.LayoutParams(dp(44), dp(44)));
             TextView title = new TextView(this);
             title.setText(label);
             title.setTextColor(Color.WHITE);
-            title.setTextSize(10);
-            title.setLetterSpacing(0.015f);
+            title.setTextSize(11);
+            title.setLetterSpacing(0.01f);
             title.setTypeface(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD));
             title.setGravity(android.view.Gravity.CENTER);
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, dp(23));
-            titleParams.topMargin = dp(4);
+            titleParams.topMargin = dp(3);
             card.addView(title, titleParams);
             LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(0, dp(104), 1);
             if (i > 0) cardParams.leftMargin = dp(7);
@@ -246,7 +257,7 @@ public class MainActivity extends Activity {
                 new int[]{Color.rgb(255, 38, 155), Color.rgb(170, 65, 255), Color.rgb(255, 38, 155)});
         divider.setBackground(line);
         LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(-1, dp(2));
-        lineParams.topMargin = dp(16);
+        lineParams.topMargin = dp(15);
         panel.addView(divider, lineParams);
         return panel;
     }
@@ -259,6 +270,7 @@ public class MainActivity extends Activity {
     private void openMoreMenu() {
         if (morePanel == null || moreMenuOpen) return;
         moreMenuOpen = true;
+        updateMoreShell(true);
         morePanel.setVisibility(View.VISIBLE);
         morePanel.setAlpha(0f);
         morePanel.post(() -> {
@@ -276,6 +288,7 @@ public class MainActivity extends Activity {
                 .withEndAction(() -> {
                     morePanel.setVisibility(View.GONE);
                     morePanel.setTranslationY(0f);
+                    updateMoreShell(false);
                 }).start();
     }
 
