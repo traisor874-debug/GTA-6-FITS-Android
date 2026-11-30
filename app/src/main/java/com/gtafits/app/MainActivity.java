@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.View;
-import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -15,10 +14,12 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.content.Intent;
 import android.net.Uri;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progressBar;
+    private SwipeRefreshLayout swipeRefresh;
     private static final String HOME = "https://gtafits.com/";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -29,8 +30,6 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(18, 18, 22));
-
-        // Keep the app content below the Android status bar and above navigation area.
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(
                 insets.getSystemWindowInsetLeft(),
@@ -45,8 +44,12 @@ public class MainActivity extends Activity {
         progressBar.setMax(100);
         progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255, 65, 145)));
         root.addView(progressBar, new LinearLayout.LayoutParams(-1, 3));
+
+        swipeRefresh = new SwipeRefreshLayout(this);
+        swipeRefresh.setColorSchemeColors(Color.rgb(255, 65, 145));
         webView = new WebView(this);
-        root.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
+        swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(-1, -1));
+        root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         root.requestApplyInsets();
 
@@ -60,9 +63,12 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(false);
+
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
+
+        swipeRefresh.setOnRefreshListener(() -> webView.reload());
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -75,13 +81,19 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+
+            @Override public void onPageFinished(WebView view, String url) {
+                swipeRefresh.setRefreshing(false);
+            }
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView view, int progress) {
                 progressBar.setProgress(progress);
                 progressBar.setVisibility(progress >= 100 ? View.GONE : View.VISIBLE);
+                if (progress >= 100) swipeRefresh.setRefreshing(false);
             }
         });
+
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else webView.restoreState(savedInstanceState);
     }
