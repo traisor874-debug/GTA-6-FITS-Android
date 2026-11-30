@@ -53,8 +53,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.rgb(16, 16, 24));
-        getWindow().setNavigationBarColor(Color.BLACK);
+        getWindow().setStatusBarColor(Color.rgb(224, 0, 181));
+        getWindow().setNavigationBarColor(Color.rgb(58, 8, 111));
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(16, 16, 24));
