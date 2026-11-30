@@ -74,7 +74,8 @@ public class MainActivity extends Activity {
         navRow.setGravity(android.view.Gravity.CENTER);
         navRow.setPadding(dp(5), dp(7), dp(5), dp(7));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
-        int[] navDrawables = {R.drawable.ic_nav_outfits, R.drawable.ic_nav_items, R.drawable.ic_nav_stores, R.drawable.ic_nav_more};
+        int[] navDrawablesInactive = {R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more};
+        int[] navDrawablesActive = {R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active};
         navLabels = new TextView[navItems.length];
         navIcons = new ImageView[navItems.length];
 
@@ -85,7 +86,7 @@ public class MainActivity extends Activity {
             tab.setGravity(android.view.Gravity.CENTER);
             tab.setPadding(dp(3), dp(5), dp(3), dp(5));
             navIcons[i] = new ImageView(this);
-            navIcons[i].setImageResource(navDrawables[i]);
+            navIcons[i].setImageResource(navDrawablesInactive[i]);
             navIcons[i].setScaleType(ImageView.ScaleType.FIT_CENTER);
             navIcons[i].setPadding(dp(5), dp(2), dp(5), dp(2));
             navLabels[i] = new TextView(this);
@@ -166,7 +167,10 @@ public class MainActivity extends Activity {
         for (int i = 0; i < navLabels.length; i++) {
             boolean active = i == selectedNav;
             navLabels[i].setTextColor(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
-            navIcons[i].setColorFilter(active ? Color.rgb(255, 72, 160) : Color.rgb(145, 145, 158));
+            navIcons[i].setImageResource(active
+                    ? new int[]{R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active}[i]
+                    : new int[]{R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more}[i]);
+            navIcons[i].clearColorFilter();
             View tab = (View) navLabels[i].getParent();
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(active ? Color.rgb(38, 20, 39) : Color.TRANSPARENT);
