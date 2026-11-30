@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GTA6FITS" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#FF2D91</item>
+        <item name="android:statusBarColor">#101018</item>
+        <item name="android:navigationBarColor">#08080D</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#101018</item>
+    </style>
+    <style name="Theme.GTA6FITS.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#101018</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/gtafits_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.GTA6FITS</item>
+    </style>
+</resources>
