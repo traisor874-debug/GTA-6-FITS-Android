@@ -33,8 +33,7 @@ jobs:
           from PIL import Image
           from pathlib import Path
 
-          encoded = Path("app/icon-source/gtafits-original.jpg.b64").read_text().strip()
-          original = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGBA")
+          original = Image.open("app/icon-source/GTA6_Fits_sin_borde.png").convert("RGBA")
           canvas_size = 1024
           # Full-bleed launcher artwork: no black matte, no inset, no extra border.
           # Android applies the device's launcher shape mask automatically.
