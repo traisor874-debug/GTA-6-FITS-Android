@@ -23,6 +23,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore original launcher artwork
+        run: |
+          mkdir -p app/src/main/res/mipmap-nodpi
+          base64 --decode app/icon-source/gtafits-original.jpg.b64 > app/src/main/res/mipmap-nodpi/gtafits_launcher.jpg
+          file app/src/main/res/mipmap-nodpi/gtafits_launcher.jpg
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK
