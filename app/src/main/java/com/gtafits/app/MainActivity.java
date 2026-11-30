@@ -1,6 +1,10 @@
 package com.gtafits.app;
 
 import android.app.Activity;
+import android.os.Build;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.View;
@@ -49,6 +53,10 @@ public class MainActivity extends Activity {
         swipeRefresh.addView(webView, new SwipeRefreshLayout.LayoutParams(-1, -1));
         root.addView(swipeRefresh, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
+        NotificationScheduler.ensureScheduled(this);
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 410);
+        }
         root.requestApplyInsets();
 
         WebSettings settings = webView.getSettings();
@@ -94,6 +102,14 @@ public class MainActivity extends Activity {
         else webView.restoreState(savedInstanceState);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        getSharedPreferences("gtafits_notifications", MODE_PRIVATE).edit().putBoolean("app_foreground", true).apply();
+    }
+    @Override protected void onPause() {
+        getSharedPreferences("gtafits_notifications", MODE_PRIVATE).edit().putBoolean("app_foreground", false).apply();
+        super.onPause();
+    }
     @Override protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (webView != null) webView.saveState(outState);
