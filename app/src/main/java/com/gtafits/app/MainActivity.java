@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 if (moreMenuOpen) closeMoreMenu();
-                webView.evaluateJavascript("(function(){var wanted='" + navItems[index] + "';var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null);
+                animateNavigationTransition(index, navItems[index]);
             });
         }
         bottomNav.addView(navRow, new LinearLayout.LayoutParams(-1, -2));
@@ -411,6 +411,31 @@ public class MainActivity extends Activity {
             }
         });
         moreMenuAnimator.start();
+    }
+
+    private void animateNavigationTransition(int index, String label) {
+        // Micro-animación del elemento seleccionado en la barra inferior.
+        View tab = (View) navLabels[index].getParent();
+        tab.animate().cancel();
+        tab.setScaleX(0.96f);
+        tab.setScaleY(0.96f);
+        tab.animate().scaleX(1f).scaleY(1f).setDuration(170)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.15f)).start();
+
+        // Transición discreta del contenido: evita un cambio brusco sin recargar la WebView.
+        webView.animate().cancel();
+        float direction = index == 0 ? -1f : 1f;
+        webView.animate().alpha(0.92f).translationX(dp(7) * direction)
+                .setDuration(95).setInterpolator(new AccelerateDecelerateInterpolator())
+                .withEndAction(() -> {
+                    String js = "(function(){var wanted=" + org.json.JSONObject.quote(label) +
+                            ";var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];" +
+                            "var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);" +
+                            "if(el)el.click();})();";
+                    webView.evaluateJavascript(js, null);
+                    webView.animate().alpha(1f).translationX(0f).setDuration(190)
+                            .setInterpolator(new AccelerateDecelerateInterpolator()).start();
+                }).start();
     }
 
     private void openWebsiteMenuItem(String label) {
