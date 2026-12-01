@@ -25,6 +25,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Create properly scaled launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          mkdir -p app/src/main/res/mipmap-nodpi
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          original = Image.open("app/icon-source/GTA6_Fits_sin_borde.png").convert("RGBA")
+          artwork = original.resize((1024, 1024), Image.Resampling.LANCZOS)
+          out = Path("app/src/main/res/mipmap-nodpi/gtafits_launcher.png")
+          artwork.save(out, format="PNG", optimize=True)
+          print(f"Created {out}: size={artwork.size}")
+          PY
+
       - name: Build debug APK
         run: gradle assembleDebug
 
