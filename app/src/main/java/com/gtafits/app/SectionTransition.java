@@ -65,7 +65,7 @@ public final class SectionTransition extends FrameLayout {
         title.setTextColor(Color.WHITE);
         title.setTextSize(38);
         title.setLetterSpacing(0.07f);
-        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BLACK));
+        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
         title.setShadowLayer(dp(activity, 14), 0, dp(activity, 3), 0xAAE60083);
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-1, dp(activity, 74), Gravity.CENTER);
