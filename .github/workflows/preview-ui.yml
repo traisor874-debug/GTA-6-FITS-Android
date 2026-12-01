@@ -44,12 +44,14 @@ jobs:
             sleep 45
             adb shell screencap -p /sdcard/gtafits-home.png
             adb pull /sdcard/gtafits-home.png preview/gtafits-home.png
-            adb shell input tap 270 1750
+            adb shell input tap 405 1750
             sleep 12
             adb shell screencap -p /sdcard/gtafits-items.png
             adb pull /sdcard/gtafits-items.png preview/gtafits-items.png
-            adb shell input tap 810 1750
-            sleep 5
+            adb shell input tap 675 1750
+            sleep 12
+            adb shell screencap -p /sdcard/gtafits-stores.png
+            adb pull /sdcard/gtafits-stores.png preview/gtafits-stores.png
             adb logcat -d -t 5000 > preview/logcat.txt
 
       - name: Upload UI preview
