@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         bottomNav.setOrientation(LinearLayout.VERTICAL);
         bottomNav.setGravity(android.view.Gravity.BOTTOM);
         bottomNav.setPadding(dp(2), dp(2), dp(2), dp(2));
-        updateMoreShell(false);
+        updateMoreShell();
 
         morePanel = buildMorePanel();
         bottomNav.addView(morePanel, new LinearLayout.LayoutParams(-1, -2));
@@ -93,7 +93,6 @@ public class MainActivity extends Activity {
         navRow.setPadding(dp(10), dp(3), dp(10), dp(3));
         String[] navItems = {"OUTFITS", "ITEMS", "STORES", "MORE"};
         int[] navDrawablesInactive = {R.drawable.nav_outfits, R.drawable.nav_items, R.drawable.nav_stores, R.drawable.nav_more};
-        int[] navDrawablesActive = {R.drawable.nav_outfits_active, R.drawable.nav_items_active, R.drawable.nav_stores_active, R.drawable.nav_more_active};
         navLabels = new TextView[navItems.length];
         navIcons = new ImageView[navItems.length];
 
@@ -265,7 +264,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void updateMoreShell(boolean expanded) {
+    private void updateMoreShell() {
         GradientDrawable shell = new GradientDrawable();
         shell.setColor(Color.rgb(7, 6, 10));
         shell.setCornerRadius(dp(25));
@@ -450,17 +449,6 @@ public class MainActivity extends Activity {
             + "var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];"
             + "var hits=els.filter(e=>names.includes((e.innerText||e.textContent||'').trim().toUpperCase()));"
             + "if(hits.length>=3){var best=null;for(var e of hits){var p=e.parentElement;for(var i=0;p&&i<5;i++,p=p.parentElement){var count=[...p.querySelectorAll('a,button,[role=button],[role=tab]')].filter(x=>names.includes((x.innerText||x.textContent||'').trim().toUpperCase())).length;if(count>=3){best=p;break;}}if(best)break;}if(best)best.style.setProperty('display','none','important');}"
-            + "var styleId='gtafits-android-search-style';if(!document.getElementById(styleId)){var st=document.createElement('style');st.id=styleId;st.textContent="
-            + "'input[placeholder*=\\\"Search stores\\\"],input[aria-label*=\\\"Search stores\\\"],input[type=search]{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;border-radius:0!important;margin-left:0!important;margin-right:0!important;}"
-            + "[class*=\\\"search\\\"] input[placeholder*=\\\"Search\\\"]{width:100%!important;max-width:100%!important;box-sizing:border-box!important;border-radius:0!important;}"
-            + "';document.head.appendChild(st);}"
-            + "var q=document.querySelector('input[placeholder*=\\\"Search stores\\\"],input[aria-label*=\\\"Search stores\\\"],input[type=search]');if(q){q.style.setProperty('width','100%','important');q.style.setProperty('max-width','100%','important');q.style.setProperty('box-sizing','border-box','important');q.style.setProperty('border-radius','0','important');if(q.parentElement){q.parentElement.style.setProperty('width','100%','important');q.parentElement.style.setProperty('max-width','100%','important');q.parentElement.style.setProperty('box-sizing','border-box','important');}}"
-            + "var categoryNames=['ALL STYLES','BADDIE','CASUAL','STREETWEAR','SPORTSWEAR','OLD MONEY','ROCK','Y2K','TACTICAL','SPORT','FORMAL','VINTAGE','LUXURY','GOTH','SKATE','PREPPY','DENIM','SUMMER','WINTER','BOHO','GRUNGE','CHIC'];"
-            + "function styleCategoryButtons(){document.querySelectorAll('button,a,[role=button],[role=tab]').forEach(function(el){var label=(el.innerText||el.textContent||'').trim().replace(/\\s+/g,' ').toUpperCase();if(categoryNames.includes(label)){el.classList.add('gtafits-category-chip');var active=el.getAttribute('aria-pressed')==='true'||el.getAttribute('aria-selected')==='true'||el.getAttribute('data-state')==='active'||/(active|selected|current)/i.test(el.className||'');el.classList.toggle('gtafits-category-active',!!active);}});}"
-            + "var categoryStyleId='gtafits-category-chip-style';if(!document.getElementById(categoryStyleId)){var cs=document.createElement('style');cs.id=categoryStyleId;cs.textContent="
-            + "'.gtafits-category-chip{appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;min-height:38px!important;padding:8px 16px!important;border-radius:999px!important;border:1px solid rgba(202,174,194,.42)!important;background:rgba(13,13,19,.76)!important;color:#f2eee9!important;font:600 13px/1.15 system-ui,sans-serif!important;letter-spacing:.01em!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;white-space:nowrap!important}.gtafits-category-chip.gtafits-category-active{background:linear-gradient(110deg,rgba(225,137,75,.96),rgba(157,99,151,.94))!important;border-color:rgba(247,188,143,.82)!important;color:#171219!important;box-shadow:0 2px 9px rgba(205,126,104,.18)!important}.gtafits-category-chip:focus-visible{outline:2px solid rgba(225,158,117,.8)!important;outline-offset:2px!important}'"
-            + ";document.head.appendChild(cs);}"
-            + "styleCategoryButtons();if(!window.__gtafitsCategoryObserver){window.__gtafitsCategoryObserver=new MutationObserver(function(){styleCategoryButtons();});window.__gtafitsCategoryObserver.observe(document.body,{childList:true,subtree:true});}"
             + "})();";
         webView.evaluateJavascript(js, null);
     }
