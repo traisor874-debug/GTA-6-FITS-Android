@@ -135,7 +135,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 if (moreMenuOpen) closeMoreMenu();
-                webView.evaluateJavascript("(function(){var wanted='" + navItems[index] + "';var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);if(el)el.click();})()", null);
+                openWebsiteSection(navItems[index]);
             });
         }
         bottomNav.addView(navRow, new LinearLayout.LayoutParams(-1, -2));
@@ -410,6 +410,20 @@ public class MainActivity extends Activity {
             }
         });
         moreMenuAnimator.start();
+    }
+
+    private void openWebsiteSection(String label) {
+        String js = "(function(){"
+                + "var wanted=" + org.json.JSONObject.quote(label) + ";"
+                + "var els=[...document.querySelectorAll('a,button,[role=button],[role=tab]')];"
+                + "var el=els.find(e=>(e.innerText||e.textContent||'').trim().toUpperCase()===wanted);"
+                + "if(el)el.click();"
+                + "function toTop(){window.scrollTo(0,0);"
+                + "if(document.scrollingElement)document.scrollingElement.scrollTop=0;"
+                + "document.documentElement.scrollTop=0;document.body.scrollTop=0;}"
+                + "toTop();setTimeout(toTop,120);setTimeout(toTop,350);setTimeout(toTop,700);"
+                + "})();";
+        webView.evaluateJavascript(js, null);
     }
 
     private void openWebsiteMenuItem(String label) {
