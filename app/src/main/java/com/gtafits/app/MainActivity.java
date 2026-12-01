@@ -445,16 +445,15 @@ public class MainActivity extends Activity {
     }
 
     private void hideWebsiteCategoryRow() {
-        // Keep the website's original layout and controls. Only recolor a few existing accents.
+        // Preserve the original site layout; remove only a redundant search field inside the top header.
         String js = "(function(){"
-            + "var id='gtafits-neon-accent-style';if(document.getElementById(id))return;"
-            + "var s=document.createElement('style');s.id=id;"
-            + "s.textContent=':root{--gtafits-neon:#ff2d91;} input[type=search],input[placeholder*=Search i]{border-color:#ff2d91!important;box-shadow:0 0 7px rgba(255,45,145,.24)!important;} header{border-bottom-color:#ff2d91!important;} header button,header a{ }';"
-            + "document.head.appendChild(s);"
-            + "var search=document.querySelector('input[type=search],input[placeholder*=Search i]');if(search){search.style.setProperty('border-color','#ff2d91','important');search.style.setProperty('box-shadow','0 0 7px rgba(255,45,145,.24)','important');}"
-            + "var heads=[...document.querySelectorAll('header,[role=banner]')];heads.forEach(function(h){h.style.setProperty('border-bottom-color','#ff2d91','important');});"
-            + "var signup=[...document.querySelectorAll('a,button')].find(function(e){return (e.innerText||e.textContent||'').trim().toUpperCase()==='SIGN UP';});if(signup){signup.style.setProperty('border-color','#ff2d91','important');signup.style.setProperty('box-shadow','0 0 8px rgba(255,45,145,.28)','important');}"
-            + "var daily=[...document.querySelectorAll('h1,h2,h3,h4,span,p')].find(function(e){return (e.textContent||'').trim().toUpperCase()==='DAILY CHALLENGE';});if(daily){var card=daily;for(var i=0;i<5&&card.parentElement;i++){card=card.parentElement;if(card.getBoundingClientRect().width>250&&card.getBoundingClientRect().height>120)break;}card.style.setProperty('border-left-color','#ff2d91','important');card.style.setProperty('box-shadow','inset 3px 0 0 #ff2d91','important');}"
+            + "var id='gtafits-neon-accent-style';var s=document.getElementById(id);if(!s){s=document.createElement('style');s.id=id;document.head.appendChild(s);}"
+            + "s.textContent=':root{--gtafits-neon:#ff2d91;} header input[type=search],header input[placeholder*=Search i],[role=banner] input[type=search],[role=banner] input[placeholder*=Search i]{display:none!important;}';"
+            + "var neon='#ff2d91';"
+            + "var header=document.querySelector('header,[role=banner]');if(header){header.style.setProperty('border-bottom','2px solid '+neon,'important');header.style.setProperty('box-shadow','0 2px 8px rgba(255,45,145,.22)','important');}"
+            + "var signup=[...document.querySelectorAll('a,button')].find(function(e){return (e.innerText||e.textContent||'').trim().toUpperCase()==='SIGN UP';});if(signup){signup.style.setProperty('border-color',neon,'important');signup.style.setProperty('box-shadow','0 0 9px rgba(255,45,145,.34)','important');}"
+            + "var daily=[...document.querySelectorAll('h1,h2,h3,h4,span,p')].find(function(e){return (e.textContent||'').trim().toUpperCase()==='DAILY CHALLENGE';});if(daily){var card=daily;for(var i=0;i<6&&card.parentElement;i++){card=card.parentElement;var r=card.getBoundingClientRect();if(r.width>250&&r.height>120)break;}card.style.setProperty('border-left','3px solid '+neon,'important');card.style.setProperty('box-shadow','inset 3px 0 0 '+neon+',0 0 8px rgba(255,45,145,.12)','important');}"
+            + "var search=[...document.querySelectorAll('input[type=search],input[placeholder*=Search i]')].find(function(e){return !e.closest('header,[role=banner]');});if(search){search.style.setProperty('border-color',neon,'important');search.style.setProperty('box-shadow','0 0 8px rgba(255,45,145,.28)','important');}"
             + "})();";
         webView.evaluateJavascript(js, null);
     }
