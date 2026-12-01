@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private long splashStartedAt;
     private boolean splashPageReady = false;
     private boolean splashDismissScheduled = false;
+    private SectionTransition sectionTransition;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
@@ -135,6 +136,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 if (moreMenuOpen) closeMoreMenu();
+                if (sectionTransition != null) sectionTransition.play(navItems[index]);
                 openWebsiteSection(navItems[index]);
             });
         }
@@ -145,6 +147,8 @@ public class MainActivity extends Activity {
         navParams.rightMargin = dp(16);
         navParams.bottomMargin = dp(7);
         root.addView(bottomNav, navParams);
+        sectionTransition = new SectionTransition(this);
+        root.addView(sectionTransition, new FrameLayout.LayoutParams(-1, -1));
         bottomNav.post(() -> { collapsedNavHeight = bottomNav.getHeight(); android.view.ViewGroup.LayoutParams p = bottomNav.getLayoutParams(); p.height = collapsedNavHeight; bottomNav.setLayoutParams(p); });
         customSplash = buildCustomSplash();
         splashStartedAt = System.currentTimeMillis();
