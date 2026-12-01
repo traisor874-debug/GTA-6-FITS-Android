@@ -469,10 +469,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (webView != null) webView.onResume();
         getSharedPreferences("gtafits_notifications", MODE_PRIVATE).edit().putBoolean("app_foreground", true).apply();
     }
     @Override protected void onPause() {
         getSharedPreferences("gtafits_notifications", MODE_PRIVATE).edit().putBoolean("app_foreground", false).apply();
+        if (webView != null) webView.onPause();
         super.onPause();
     }
     @Override protected void onSaveInstanceState(Bundle outState) {
@@ -480,8 +482,13 @@ public class MainActivity extends Activity {
         if (webView != null) webView.saveState(outState);
     }
     @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (moreMenuOpen) {
+            closeMoreMenu();
+        } else if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
     @Override protected void onDestroy() {
         if (webView != null) { webView.stopLoading(); webView.destroy(); }
