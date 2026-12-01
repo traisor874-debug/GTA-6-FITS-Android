@@ -1,0 +1,60 @@
+name: Preview Android UI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Launch app in Android emulator and capture screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            mkdir -p preview
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.gtafits.app
+            adb shell monkey -p com.gtafits.app 1
+            sleep 45
+            adb shell screencap -p /sdcard/gtafits-home.png
+            adb pull /sdcard/gtafits-home.png preview/gtafits-home.png
+            adb shell input tap 270 1750
+            sleep 12
+            adb shell screencap -p /sdcard/gtafits-items.png
+            adb pull /sdcard/gtafits-items.png preview/gtafits-items.png
+            adb shell input tap 810 1750
+            sleep 5
+            adb logcat -d -t 5000 > preview/logcat.txt
+
+      - name: Upload UI preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: GTA-6-FITS-UI-preview
+          path: preview/
+          if-no-files-found: error
