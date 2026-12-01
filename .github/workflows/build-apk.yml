@@ -28,8 +28,6 @@ jobs:
           python3 -m pip install --quiet pillow
           mkdir -p app/src/main/res/mipmap-nodpi
           python3 - <<'PY'
-          import base64
-          from io import BytesIO
           from PIL import Image
           from pathlib import Path
 
