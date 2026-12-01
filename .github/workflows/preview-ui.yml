@@ -2,6 +2,11 @@ name: Preview Android UI
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - '.github/workflows/preview-ui.yml'
+      - 'app/**'
 
 permissions:
   contents: read
