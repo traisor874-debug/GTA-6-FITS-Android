@@ -30,6 +30,8 @@ import android.content.Intent;
 import android.net.Uri;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+import java.io.ByteArrayInputStream;
+import java.util.Collections;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -176,6 +178,13 @@ public class MainActivity extends Activity {
         swipeRefresh.setOnRefreshListener(() -> webView.reload());
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (isAdvertisingRequest(request.getUrl())) {
+                    return new WebResourceResponse("text/plain", "UTF-8", 200, "OK",
+                            Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
@@ -189,6 +198,7 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 swipeRefresh.setRefreshing(false);
                 hideWebsiteCategoryRow();
+                hideAdvertisingElements();
                 splashPageReady = true;
                 dismissCustomSplash();
             }
@@ -455,6 +465,49 @@ public class MainActivity extends Activity {
             if (active) bg.setStroke(dp(2), Color.rgb(190, 24, 126));
             tab.setBackground(bg);
         }
+    }
+
+    // Bloqueo limitado a solicitudes publicitarias; no modifica la web ni sus funciones.
+    private boolean isAdvertisingRequest(Uri uri) {
+        if (uri == null) return false;
+        String host = uri.getHost();
+        if (host == null) return false;
+        host = host.toLowerCase(java.util.Locale.US);
+        String url = uri.toString().toLowerCase(java.util.Locale.US);
+
+        String[] adHosts = {
+                "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+                "adservice.google.com", "pagead2.googlesyndication.com",
+                "adnxs.com", " amazon-adsystem.com", "taboola.com",
+                "outbrain.com", "criteo.com", "criteo.net", "scorecardresearch.com",
+                "casalemedia.com", " pubmatic.com", "openx.net", " rubiconproject.com",
+                "advertising.com", "adform.net", " thetradedesk.com"
+        };
+        for (String domain : adHosts) {
+            domain = domain.trim();
+            if (host.equals(domain) || host.endsWith("." + domain)) return true;
+        }
+
+        // Rutas habituales de anuncios servidos desde el propio dominio.
+        return url.contains("/ads/") || url.contains("/adserver/") ||
+                url.contains("/advertising/") || url.contains("/pagead/") ||
+                url.contains("ad_type=") || url.contains("adunit=");
+    }
+
+    private void hideAdvertisingElements() {
+        String js = "(function(){"
+                + "var css='ins.adsbygoogle,.adsbygoogle,[data-ad],[data-ad-slot],"
+                + "iframe[src*=\\\"doubleclick\\\"],iframe[src*=\\\"googlesyndication\\\"],"
+                + "iframe[src*=\\\"googleadservices\\\"],"
+                + "[id^=\\\"google_ads\\\"],[id^=\\\"ad-container\\\"],"
+                + "[class^=\\\"ad-container\\\"],[class*=\\\" ad-slot\\\"],"
+                + "[class*=\\\"advertisement\\\"],[class*=\\\"sponsor-banner\\\"]"
+                + "{display:none!important;visibility:hidden!important;height:0!important;"
+                + "min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;}'"
+                + ";if(!document.getElementById('gtafits-app-ad-style')){var s=document.createElement('style');"
+                + "s.id='gtafits-app-ad-style';s.textContent=css;document.head.appendChild(s);}"
+                + "})();";
+        webView.evaluateJavascript(js, null);
     }
 
     private void hideWebsiteCategoryRow() {
